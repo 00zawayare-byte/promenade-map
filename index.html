@@ -9,28 +9,73 @@
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Noto+Kufi+Arabic:wght@600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#13242e;color:#fbfbf2;font:18px/1.5 Overpass,"Noto Kufi Arabic",system-ui,sans-serif}
-header{padding:48px 24px 8px;text-align:center}
+body{margin:0;min-height:100vh;background:#13242e;color:#fbfbf2;font:18px/1.5 Overpass,"Noto Kufi Arabic",system-ui,sans-serif;overflow-x:hidden}
+header{padding:32px 24px 0;text-align:center}
 h1{margin:0;font-size:clamp(34px,7vw,56px);font-weight:800;line-height:1.05}
-header p{margin:10px auto 0;max-width:34ch;opacity:.8}
+header p{margin:8px auto 0;max-width:40ch;opacity:.8}
 .ar{font-family:"Noto Kufi Arabic",sans-serif}
-main{flex:1;display:grid;gap:20px;padding:28px 24px 40px;max-width:900px;width:100%;margin:0 auto;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-content:center}
-a{display:flex;flex-direction:column;gap:14px;text-decoration:none;color:#13242e;background:#fbfbf2;border-radius:22px;padding:30px 26px;min-height:230px;transition:transform .15s}
-a:hover,a:focus-visible{transform:translateY(-3px);outline:4px solid #d6127e;outline-offset:3px}
-a svg{width:58px;height:58px;color:#d6127e}
-a b{font-size:30px;font-weight:800;line-height:1.1}
-a span{color:#4d5f68;font-size:17px}
-a .ar{font-size:20px;font-weight:800;color:#13242e}
+#stage{position:relative;height:min(70vh,660px);min-height:420px;margin-top:8px;perspective:1800px;perspective-origin:50% 30%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage:active{cursor:grabbing}
+#rig{position:absolute;left:50%;top:50%;width:var(--w);height:calc(var(--w)*.696);margin-left:calc(var(--w)/-2);margin-top:calc(var(--w)*-.348);transform-style:preserve-3d;
+  transform:rotateX(var(--rx)) rotateZ(var(--rz));--rx:58deg;--rz:-24deg;--w:min(74vw,560px,70vh)}
+.fl{position:absolute;inset:0;transform-style:preserve-3d;transform:translateZ(calc((var(--i) - 2)*var(--w)*.17));transition:transform .35s ease;cursor:pointer;text-decoration:none}
+.plate{position:absolute;inset:0;border-radius:14px;background:rgba(255,255,248,.42);border:3px solid rgba(255,255,248,.75);box-shadow:0 0 0 1px #13242e33,0 18px 40px #0006;overflow:hidden;transition:border-color .25s,background .25s}
+.plate img{position:absolute;display:block;pointer-events:none}
+.fl:hover,.fl:focus-visible{transform:translateZ(calc((var(--i) - 2)*var(--w)*.17 + var(--w)*.06))}
+.fl:hover .plate,.fl:focus-visible .plate{border-color:#d6127e;background:#fffff8}
+.fl:focus-visible{outline:none}
+.tag{position:absolute;left:-8px;top:50%;transform-origin:left center;transform:translateZ(6px) rotateZ(calc(-1*var(--rz))) rotateX(calc(-1*var(--rx))) translateY(-50%);
+  background:#13242e;color:#fbfbf2;border:2px solid #fbfbf2;border-radius:10px;padding:4px 12px;font-weight:800;font-size:clamp(13px,1.8vw,18px);white-space:nowrap;transition:background .25s}
+.fl:hover .tag,.fl:focus-visible .tag{background:#d6127e;border-color:#d6127e}
+.tag small{font-weight:600;opacity:.85;margin-inline-start:6px}
+#hint{text-align:center;font-size:15px;opacity:.7;margin:-6px 0 0;padding:0 16px}
+#chips{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px 16px 0}
+#chips a{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #fbfbf2;color:#fbfbf2;text-decoration:none;font-weight:800;display:inline-flex;align-items:center}
+#chips a:hover,#chips a:focus-visible{background:#d6127e;border-color:#d6127e;outline:none}
+main{display:grid;gap:20px;padding:24px 24px 40px;max-width:900px;margin:0 auto;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:#13242e;background:#fbfbf2;border-radius:22px;padding:26px 24px;min-height:200px;transition:transform .15s}
+.card:hover,.card:focus-visible{transform:translateY(-3px);outline:4px solid #d6127e;outline-offset:3px}
+.card svg{width:52px;height:52px;color:#d6127e}
+.card b{font-size:28px;font-weight:800;line-height:1.1}
+.card span{color:#4d5f68;font-size:17px}
+.card .ar{font-size:20px;font-weight:800;color:#13242e}
 footer{text-align:center;padding:0 24px 28px;font-size:14px;opacity:.6}
-@media(prefers-reduced-motion:reduce){a{transition:none}}
+@media(prefers-reduced-motion:reduce){.fl,.card,.plate{transition:none}}
 </style>
 </head>
 <body>
 <header><h1>The Promenade</h1><p>Find any shop, office, lift or parking bay, from the basement to the third floor.</p><p class="ar">اعثر على أي محل أو مكتب أو موقف</p></header>
+<div id="stage" aria-label="3D view of the five floors. Drag to turn it, tap a floor to open its map."><div id="rig"></div></div>
+<p id="hint">Drag to turn the building. Tap a floor to open its map.</p>
+<nav id="chips" aria-label="Open a floor"></nav>
 <main>
-  <a href="map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><b>Promenade Map</b><span class="ar">خريطة البروميناد</span><span>For your phone: search, step-by-step routes, find your car, QR signs.</span></a>
-  <a href="kiosk.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="2" width="12" height="16" rx="2"/><path d="M12 18v4M8 22h8M9 7h6M9 11h6"/></svg><b>Kiosk</b><span class="ar">شاشة الإرشاد</span><span>For a touchscreen in the building, in English and Arabic.</span></a>
+  <a class="card" href="map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg><b>Promenade Map</b><span class="ar">خريطة البروميناد</span><span>For your phone: search, step-by-step routes, find your car, QR signs.</span></a>
+  <a class="card" href="kiosk.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="2" width="12" height="16" rx="2"/><path d="M12 18v4M8 22h8M9 7h6M9 11h6"/></svg><b>Kiosk</b><span class="ar">شاشة الإرشاد</span><span>For a touchscreen in the building, in English and Arabic.</span></a>
 </main>
 <footer>The Promenade wayfinding</footer>
+<script>
+{
+/* Floors bottom to top. Boxes are percentages of the ground floor plan; the basement is scaled to line up on the lift shafts. */
+const F=[
+  {id:'B',n:'Basement parking',a:'القبو',img:'plans/plan-B.webp',box:[1.63,20.39,61.52,56.12]},
+  {id:'G',n:'Ground floor',a:'الأرضي',img:'plans/plan-G.webp',box:[0,0,100,100]},
+  {id:'1',n:'First floor',a:'الأول',img:'plans/plan-1.webp',box:[0,0,100,100]},
+  {id:'2',n:'Second floor',a:'الثاني',img:'plans/plan-2.webp',box:[0,0,100,100]},
+  {id:'3',n:'Third floor',a:'الثالث',img:'plans/plan-3.webp',box:[0,0,100,100]}];
+const rig=document.getElementById('rig'),stage=document.getElementById('stage');
+rig.innerHTML=F.map((f,i)=>`<a class="fl" href="map.html#floor-${f.id}" style="--i:${i}" aria-label="${f.n}"><div class="plate"><img src="${f.img}" alt="" style="left:${f.box[0]}%;top:${f.box[1]}%;width:${f.box[2]}%;height:${f.box[3]}%"></div><div class="tag">${f.n}<small class="ar">${f.a}</small></div></a>`).join('');
+document.getElementById('chips').innerHTML=[...F].reverse().map(f=>`<a href="map.html#floor-${f.id}">${f.n}</a>`).join('');
+let rx=58,rz=-24,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches,drag=null,moved=0,last=performance.now();
+const set=()=>{rig.style.setProperty('--rx',rx+'deg');rig.style.setProperty('--rz',rz+'deg')};
+stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,rx,rz,id:e.pointerId};moved=0;auto=false});
+stage.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
+  if(moved>8&&!stage.hasPointerCapture(drag.id))stage.setPointerCapture(drag.id);
+  if(moved>8){rz=drag.rz-dx*.35;rx=Math.max(15,Math.min(78,drag.rx-dy*.3));set()}});
+stage.addEventListener('pointerup',()=>{setTimeout(()=>drag=null,0)});stage.addEventListener('pointercancel',()=>drag=null);
+rig.addEventListener('click',e=>{if(moved>8)e.preventDefault()},true);
+const tick=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;if(auto){rz-=dt*6;set()}requestAnimationFrame(tick)};requestAnimationFrame(tick);
+set();
+}
+</script>
 </body>
 </html>

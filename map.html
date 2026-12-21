@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Prominade navigation</title>
+<title>The Promenade map</title>
 <meta name="claude:search" content="Indoor wayfinding for The Prominade building, drawn on its real floor plans: basement parking, ground, first, second and third floors. Search a shop, office, lift or parking bay and it draws the walking route across floors with turn-by-turn steps, a step-free option and a guided step mode. Scannable you-are-here QR signs set the starting point, like a mall directory kiosk or indoor maps app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
@@ -92,7 +92,8 @@ section.dark{background:var(--ink);color:var(--bg)}
 </head>
 <body>
 <header>
-  <h1>The Prominade navigation</h1>
+  <a id="homeback" href="./" style="display:none;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;text-decoration:none;order:-1">← Home</a>
+  <h1>The Promenade map</h1>
   <p>Routes run on the building's own REV8 plans, from basement parking to the third floor. Scan a "You are here" sign or pick your start, then choose where to go.</p>
 </header>
 <main>
@@ -2455,6 +2456,7 @@ const D=window.PROM;
 /* Web address where this file is hosted. Fill it in once (e.g. https://prominade.sa/map/) or set it on the page. */
 const SITE_URL='';
 const hosted=/^https?:$/.test(location.protocol);
+if(hosted)document.getElementById('homeback').style.display='inline-flex';
 let site=(()=>{if(hosted)return location.origin+location.pathname;try{return localStorage.getItem('prom-site')||SITE_URL}catch(e){return SITE_URL}})();
 const FL=D.floors,ORDER=FL.map(f=>f.id),fl=id=>FL.find(f=>f.id===id),fidx=id=>ORDER.indexOf(id);
 const SHORT={B:'Basement',G:'Ground','1':'1st floor','2':'2nd floor','3':'3rd floor'};
@@ -2552,8 +2554,9 @@ $('savebay').onclick=()=>{const v=$('bay').value.trim();if(!byId['B-parking-bay-
   bay=v;try{localStorage.setItem('prom-bay',v)}catch(e){}$('baynote').textContent=`Saved bay ${v} on this phone. Tap "My car" to walk back to it.`;chips()};
 if(bay)$('bay').value=bay;
 
+let browse=false;
 function solve(fit){
-  $('err').textContent='';st.step=-1;
+  browse=false;$('err').textContent='';st.step=-1;
   if(!st.from||!st.to){route=null;render();return}
   const r=dij(st.from,st.sf),p=pathTo(r,st.to);
   if(!p){$('err').textContent=st.sf?'No step-free route found for this trip.':'No route found.';route=null;render();return}
@@ -2567,7 +2570,7 @@ function render(){
   if(route){const mins=Math.max(1,Math.round(route.time/60)),fs=[...new Set(route.path.map(i=>N[i].f))].map(f=>SHORT[f]);
     $('sum').innerHTML=`<div><b>${mins} min</b> <span>walk</span></div><div><b>${Math.round(route.walk/5)*5} m</b> <span>${esc(fs.join(' → '))}</span></div>`;
     $('ol').innerHTML=route.out.map((s,i)=>`<li data-i="${i}" class="${s.v?'v':''}${hl===i?' on':''}"><div>${esc(s.t)}${s.s?`<small>${esc(s.s)}</small>`:''}</div></li>`).join('');
-  }else if(st.from&&byNode[st.from]){const sp=byNode[st.from];$('sum').innerHTML=`<div><b style="font-size:24px">Around ${esc(sp.n)}</b> <span>${esc(fl(sp.f).name)}. Tap a place for turn-by-turn directions.</span></div>`;$('ol').innerHTML=guide(sp).map((e,i)=>`<li data-g="${i}" style="grid-template-columns:30px 1fr"><i style="width:26px;height:26px;border-radius:50%;background:${COLS[i]};color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center;font-size:13px">${i+1}</i><div><b>${esc(e.label)}</b>: ${esc(e.dest.n)}, ${e.meters} m, ${e.mins} min<small>${esc(e.how)}</small></div></li>`).join('');$('ol').classList.add('area')}else{$('sum').innerHTML='<span>Choose where to go to see the route.</span>';$('ol').innerHTML=''}if(route)$('ol').classList.remove('area');
+  }else if(!browse&&st.from&&byNode[st.from]){const sp=byNode[st.from];$('sum').innerHTML=`<div><b style="font-size:24px">Around ${esc(sp.n)}</b> <span>${esc(fl(sp.f).name)}. Tap a place for turn-by-turn directions.</span></div>`;$('ol').innerHTML=guide(sp).map((e,i)=>`<li data-g="${i}" style="grid-template-columns:30px 1fr"><i style="width:26px;height:26px;border-radius:50%;background:${COLS[i]};color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center;font-size:13px">${i+1}</i><div><b>${esc(e.label)}</b>: ${esc(e.dest.n)}, ${e.meters} m, ${e.mins} min<small>${esc(e.how)}</small></div></li>`).join('');$('ol').classList.add('area')}else{$('sum').innerHTML='<span>Choose where to go to see the route.</span>';$('ol').innerHTML=''}if(route)$('ol').classList.remove('area');
   $('go').disabled=!route;
   const F=fl(st.floor),[x0,y0,x1,y1]=F.crop,img=$('img');
   if(img.dataset.f!==F.id){img.setAttribute('href',F.img);img.setAttribute('x',x0);img.setAttribute('y',y0);img.setAttribute('width',x1-x0);img.setAttribute('height',y1-y0);img.dataset.f=F.id;if(!vb||vb.f!==F.id)fit(F.crop)}
@@ -2599,7 +2602,7 @@ function draw(){
     if(cs&&cs.f===f&&cs.pts.length>1)s+=`<line x1="${cs.pts[0].x}" y1="${cs.pts[0].y}" x2="${cs.pts[1].x}" y2="${cs.pts[1].y}" stroke="var(--you)" stroke-width="${8*k}" stroke-linecap="round"/>`;
     const T=N[st.to];if(T.f===f)s+=`<g transform="translate(${T.x},${T.y}) scale(${k})"><path d="M0 0 C-13 -17 -13 -32 0 -32 C13 -32 13 -17 0 0Z" fill="var(--route)" stroke="#fff" stroke-width="2"/><circle cy="-22" r="5" fill="#fff"/></g>`+label(T.x,T.y-42*k,byNode[st.to].n,'var(--route)',k);
   }
-  if(!route&&st.from&&byNode[st.from]){const sp=byNode[st.from];guide(sp).forEach((e,i)=>{const ps=e.path.map(id=>N[id]).filter(q=>q.f===f);let run=[];const runs=[];e.path.forEach(id=>{const q=N[id];if(q.f===f)run.push(q);else if(run.length){runs.push(run);run=[]}});if(run.length)runs.push(run);
+  if(!route&&!browse&&st.from&&byNode[st.from]){const sp=byNode[st.from];guide(sp).forEach((e,i)=>{const ps=e.path.map(id=>N[id]).filter(q=>q.f===f);let run=[];const runs=[];e.path.forEach(id=>{const q=N[id];if(q.f===f)run.push(q);else if(run.length){runs.push(run);run=[]}});if(run.length)runs.push(run);
       runs.filter(r=>r.length>1).forEach(r=>{s+=`<polyline points="${r.map(n=>n.x+','+n.y).join(' ')}" fill="none" stroke="${COLS[i]}" stroke-width="${5*k}" stroke-opacity=".85" stroke-linecap="round" stroke-linejoin="round"/>`});
       const last=runs.length?runs.at(-1).at(-1):null;if(last)s+=`<circle cx="${last.x}" cy="${last.y}" r="${10*k}" fill="${COLS[i]}" stroke="#fff" stroke-width="${2*k}"/><text x="${last.x}" y="${last.y+4.5*k}" text-anchor="middle" font-size="${12*k}" font-weight="800" fill="#fff">${i+1}</text>`})}
   const F=N[st.from];if(F&&F.f===f){const at=st.step>=0&&route?route.out[st.step]:null,Y=at&&at.f===f?at.pts[0]:F;
@@ -2712,14 +2715,16 @@ $('dlsigns').onclick=()=>{const defs=document.querySelector('svg defs').outerHTM
 
 /* ---------- hash and restore ---------- */
 function readHash(){const h=decodeURIComponent(location.hash.slice(1));let p;
-  if(h.startsWith('here-')&&(p=byId[h.slice(5)])){st.from=p.node;st.to=null;route=null;toast('Location set from sign: '+p.n+', '+SHORT[p.f]);return true}
+  if(h.startsWith('here-')&&(p=byId[h.slice(5)])){browse=false;st.from=p.node;st.to=null;route=null;toast('Location set from sign: '+p.n+', '+SHORT[p.f]);return true}
   if(h.startsWith('to-')&&(p=byId[h.slice(3)])){st.to=p.node;return true}
+  if(h.startsWith('floor-')&&fl(h.slice(6))){st.to=null;route=null;browse=h.slice(6);return true}
   if(h.startsWith('route-')){const[x,y]=h.slice(6).split('--');if(byId[x]&&byId[y]){st.from=byId[x].node;st.to=byId[y].node;toast('Route from '+byId[x].n+' to '+byId[y].n);return true}}return false}
-addEventListener('hashchange',()=>{if(readHash()){if(st.to)solve();else{st.floor=N[st.from].f;render();fitArea()}}});
+const showBrowse=()=>{const f=browse;st.floor=f;render();fit(fl(f).crop);browse=f};
+addEventListener('hashchange',()=>{if(readHash()){if(st.to)solve();else if(browse)showBrowse();else{st.floor=N[st.from].f;render();fitArea()}}});
 const snap=()=>window.claude?.hot?.snapshot?.(()=>({from:st.from,to:st.to,floor:st.floor,sf:st.sf,step:st.step}));
 const start=d=>{d=d||{};if(d.from in N)st.from=d.from;if(d.to in N)st.to=d.to;st.sf=!!d.sf;
   const fromHash=readHash();if(!st.to&&!fromHash)st.to=byId['G-shop-1']?.node;
-  render();if(st.to)solve();else{st.floor=N[st.from].f;render();fitArea()}
+  render();if(st.to)solve();else if(browse)showBrowse();else{st.floor=N[st.from].f;render();fitArea()}
   if(!fromHash&&d.floor&&fl(d.floor)){st.floor=d.floor;render();fitRoute()}if(d.step>=0&&route&&d.step<route.out.length)goStep(d.step);siteUI();drawSigns();snap()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

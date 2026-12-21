@@ -91,7 +91,7 @@ h2{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.1}
 </head>
 <body>
 <div id="app">
-  <div id="top"><div id="brand" title="Hold for 3 seconds for settings">The Prominade<small id="sub">Find your way</small></div><div id="clock"></div><button id="lang" type="button">عربي</button></div>
+  <div id="top"><div id="brand" title="Hold for 3 seconds for settings">The Prominade<small id="sub">Find your way</small></div><a id="khome" href="./" style="display:none;color:var(--bg);border:2px solid var(--bg);border-radius:999px;padding:8px 16px;min-height:48px;align-items:center;font-weight:800;text-decoration:none;font-size:18px">⌂</a><div id="clock"></div><button id="lang" type="button">عربي</button></div>
   <div id="mapwrap"><svg id="map"><g id="plan"><image id="img" preserveAspectRatio="none"/></g><g id="ov"></g></svg>
     <div id="flabel"></div><div id="floors"></div><div id="zoom"><button type="button" id="zo" aria-label="Zoom out">−</button><button type="button" id="zi" aria-label="Zoom in">+</button></div></div>
   <div id="panel">
@@ -2563,6 +2563,7 @@ svg.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e
   const r=svg.getBoundingClientRect(),q=vb.w/r.width;setVB(drag.vb.x-(e.clientX-drag.x)*q,drag.vb.y-(e.clientY-drag.y)*q,vb.w,vb.h)});
 const pu=e=>{ptr.delete(e.pointerId);if(ptr.size===1){const[a]=[...ptr.values()];drag={vb:{...vb},x:a.x,y:a.y,d:0}}else if(!ptr.size)draw(false)};
 svg.addEventListener('pointerup',pu);svg.addEventListener('pointercancel',pu);
+let wt;svg.addEventListener('wheel',e=>{e.preventDefault();stopCycle();zoomAt(e.clientX,e.clientY,Math.exp(e.deltaY*(e.ctrlKey?.01:.0015)));clearTimeout(wt);wt=setTimeout(()=>draw(false),120)},{passive:false});
 function zoomAt(cx,cy,f){const r=svg.getBoundingClientRect(),px=vb.x+(cx-r.left)/r.width*vb.w,py=vb.y+(cy-r.top)/r.height*vb.h,w=Math.max(60,Math.min(vb.w*f,4000)),h=w*vb.h/vb.w;setVB(px-(cx-r.left)/r.width*w,py-(cy-r.top)/r.height*h,w,h)}
 const zc=f=>{const r=svg.getBoundingClientRect();zoomAt(r.left+r.width/2,r.top+r.height/2,f);draw(false);stopCycle()};
 $('zi').onclick=()=>zc(.7);$('zo').onclick=()=>zc(1.4);
@@ -2632,6 +2633,7 @@ function openCfg(){$('cfgat').innerHTML=places.filter((p,i,a)=>p.c!=='Bay'&&a.fi
 $('cfgclose').onclick=()=>$('cfg').classList.remove('on');
 $('cfgsave').onclick=()=>{here=$('cfgat').value;phone=$('cfgurl').value.trim();try{localStorage.setItem('kiosk-at',here);localStorage.setItem('kiosk-phone',phone)}catch(e){}reach=dij(youNode(),false);$('cfg').classList.remove('on');reset()};
 
+if(/^https?:$/.test(location.protocol))$('khome').style.display='inline-flex';
 lang('en');clock();showFloor(N[youNode()].f,false);wake();
 }
 </script>
