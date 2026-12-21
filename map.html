@@ -22,7 +22,7 @@ h1{font-size:clamp(28px,4vw,42px)}h2{font-size:clamp(24px,3vw,32px);margin-botto
 header{padding:18px 20px 8px;max-width:1500px;margin:auto;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end;justify-content:space-between}
 header p{margin:0;color:var(--mute);max-width:64ch;font-size:15px}
 main{max-width:1500px;margin:auto;padding:0 20px 24px;display:grid;gap:16px;grid-template-columns:minmax(0,360px) minmax(0,1fr);grid-template-areas:"c m" "s m";align-items:start}
-@media(max-width:880px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"c" "m" "s"}}
+@media(max-width:880px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"m" "c" "s";padding:0 10px 20px;gap:12px}header{padding:10px 12px 8px;flex-wrap:nowrap;align-items:center;gap:12px;justify-content:flex-start}header p{display:none}h1{font-size:24px}#mapbox{padding:8px}}
 #ctl{grid-area:c}#mapbox{grid-area:m;position:sticky;top:8px}#steps{grid-area:s}
 @media(max-width:880px){#mapbox{position:static}}
 .card{background:var(--panel);border:1px solid color-mix(in srgb,var(--line) 35%,transparent);border-radius:12px;padding:16px}
@@ -54,7 +54,7 @@ ol small{display:block;color:var(--mute);font-size:13px}
 .tabs button i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--route);margin-left:6px;vertical-align:middle}
 .mapwrap{position:relative;border-radius:12px;background:var(--land);border:1px solid color-mix(in srgb,var(--line) 35%,transparent);overflow:hidden}
 svg#map{display:block;width:100%;height:min(72vh,720px);touch-action:none;cursor:grab;user-select:none}
-@media(max-width:880px){svg#map{height:62vh}}
+@media(max-width:880px){svg#map{height:min(62vh,90vw)}.tabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.tabs button{flex:none;padding-inline:12px!important}}
 #plan{filter:var(--planf)}
 svg text{font-family:Overpass,system-ui,sans-serif;pointer-events:none}
 .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}

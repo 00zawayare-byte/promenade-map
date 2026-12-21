@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>The Prominade wayfinder kiosk</title>
-<meta name="claude:search" content="A touchscreen wayfinding kiosk for The Prominade building, like a mall directory totem. Visitors tap a category or type on an on-screen keyboard, pick a shop, office, prayer room or parking bay, and watch an animated route drawn across the real floor plans, in English or Arabic, with a QR code to take the route on their phone.">
+<title>The Promenade wayfinder kiosk</title>
+<meta name="claude:search" content="A touchscreen wayfinding kiosk for The Promenade building, like a mall directory totem. Visitors tap a category or type on an on-screen keyboard, pick a shop, office, prayer room or parking bay, and watch an animated route drawn across the real floor plans, in English or Arabic, with a QR code to take the route on their phone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Noto+Kufi+Arabic:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -87,11 +87,12 @@ h2{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.1}
 #cfg.on{display:flex}
 #cfg select,#cfg input{font:inherit;font-size:20px;min-height:56px;border-radius:10px;border:2px solid var(--ink);padding:6px 12px;background:#fff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rt{stroke-dashoffset:0}}
+@media(max-width:600px){#brand{font-size:22px!important;line-height:1.05}#brand small{font-size:13px!important}#clock{display:none}}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="top"><div id="brand" title="Hold for 3 seconds for settings">The Prominade<small id="sub">Find your way</small></div><a id="khome" href="./" style="display:none;color:var(--bg);border:2px solid var(--bg);border-radius:999px;padding:8px 16px;min-height:48px;align-items:center;font-weight:800;text-decoration:none;font-size:18px">⌂</a><div id="clock"></div><button id="lang" type="button">عربي</button></div>
+  <div id="top"><div id="brand" title="Hold for 3 seconds for settings">The Promenade<small id="sub">Find your way</small></div><a id="khome" href="./" style="display:none;color:var(--bg);border:2px solid var(--bg);border-radius:999px;padding:8px 16px;min-height:48px;align-items:center;font-weight:800;text-decoration:none;font-size:18px">⌂</a><div id="clock"></div><button id="lang" type="button">عربي</button></div>
   <div id="mapwrap"><svg id="map"><g id="plan"><image id="img" preserveAspectRatio="none"/></g><g id="ov"></g></svg>
     <div id="flabel"></div><div id="floors"></div><div id="zoom"><button type="button" id="zo" aria-label="Zoom out">−</button><button type="button" id="zi" aria-label="Zoom in">+</button></div></div>
   <div id="panel">
