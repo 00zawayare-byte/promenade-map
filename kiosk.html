@@ -2522,7 +2522,7 @@ let here=null,phone=PHONE_URL;
 try{here=localStorage.getItem('kiosk-at');phone=localStorage.getItem('kiosk-phone')||PHONE_URL}catch(e){}
 const fromHash=decodeURIComponent(location.hash.slice(1)).replace(/^kiosk-/,'');
 if(byId[fromHash])here=fromHash;if(!byId[here])here=byId[KIOSK_AT]?KIOSK_AT:'G-drop-off-and-kiosks';
-if(!phone&&/^https?:$/.test(location.protocol))phone=location.href.split('#')[0].replace(/[^/]*$/,'');
+if(!phone&&/^https?:$/.test(location.protocol))phone=location.href.split('#')[0].replace(/[^/]*$/,'map.html');
 const st={floor:null,route:null,dest:null,cycle:null,stack:['home']};
 const youNode=()=>byId[here].node;
 let reach=dij(youNode(),false);
